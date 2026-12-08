@@ -264,7 +264,11 @@ export default function App() {
     }, 1100);
 
     try {
-      const res = await fetch("http://localhost:8000/analyze", {
+      // Locally this hits :8000. On Render, set REACT_APP_API_URL to the backend URL.
+      const apiBase =
+        process.env.REACT_APP_API_URL ||
+        (window.location.hostname === "localhost" ? "http://localhost:8000" : "");
+      const res = await fetch(`${apiBase}/analyze`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ log }),
       });
@@ -278,7 +282,7 @@ export default function App() {
     } catch (e) {
       clearInterval(iRef.current);
       setStep(-1);
-      setError(e.message || "Cannot reach backend on :8000");
+      setError(e.message || "Failed to connect to the analysis service. Please retry.");
       push("ERROR: " + (e.message || "Backend unreachable"), "err");
     } finally { setLoading(false); }
   }
