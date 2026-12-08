@@ -264,10 +264,11 @@ export default function App() {
     }, 1100);
 
     try {
-      // Locally this hits :8000. On Render, set REACT_APP_API_URL to the backend URL.
-      const apiBase =
+      // Locally this hits :8000. On Render, REACT_APP_API_URL is injected automatically.
+      let apiBase =
         process.env.REACT_APP_API_URL ||
         (window.location.hostname === "localhost" ? "http://localhost:8000" : "");
+      if (apiBase && !/^https?:\/\//.test(apiBase)) apiBase = `https://${apiBase}`;
       const res = await fetch(`${apiBase}/analyze`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ log }),

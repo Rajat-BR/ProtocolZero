@@ -1,0 +1,34 @@
+# Render Blueprint for ProtocolZero (FastAPI backend + React frontend).
+# Deploy both services in one click: Dashboard -> New -> Blueprint -> pick this repo.
+#
+# Free tier note: only the backend consumes instance hours. Keeping this single
+# backend awake 24/7 stays within the 750 free hours/month.
+
+services:
+  # ---- FastAPI backend ----
+  - type: web
+    name: protocolzero-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false # Prompted securely in the dashboard; never committed.
+
+  # ---- React frontend (static site, served from CDN, never sleeps) ----
+  - type: web
+    name: protocolzero-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: build
+    envVars:
+      # Inject the backend's public URL (e.g. https://protocolzero-api.onrender.com).
+      - key: REACT_APP_API_URL
+        fromService:
+          type: web
+          name: protocolzero-api
+          envVarKey: RENDER_EXTERNAL_URL

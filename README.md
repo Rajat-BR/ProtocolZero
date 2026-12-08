@@ -34,7 +34,23 @@ UI at `http://localhost:3000`, API at `http://localhost:8000`.
 Deploy as **two free services**: a Python Web Service (backend) and a Static Site
 (frontend). Only the backend uses free instance hours.
 
-### Backend (Web Service)
+### One-click (Blueprint)
+
+`render.yaml` in the repo root defines both services and wires the frontend to the
+backend automatically.
+
+1. Dashboard → **New → Blueprint** → select `Rajat-BR/ProtocolZero`.
+2. Render creates both services from `render.yaml`.
+3. When prompted, paste your `OPENROUTER_API_KEY`.
+4. Open the **static site** URL — that is your public site.
+
+If the page loads but **Run Diagnosis** fails, set `REACT_APP_API_URL` on the static
+site to the backend URL (e.g. `https://protocolzero-api.onrender.com`) and redeploy
+with a cleared build cache.
+
+### Manual setup (alternative)
+
+#### Backend (Web Service)
 
 - New → Web Service → connect this GitHub repo.
 - Root Directory: `backend`
@@ -46,7 +62,7 @@ Deploy as **two free services**: a Python Web Service (backend) and a Static Sit
 - Health Check Path: `/`
 - Deploy, then copy the backend URL, e.g. `https://protocolzero-api.onrender.com`.
 
-### Frontend (Static Site)
+#### Frontend (Static Site)
 
 - New → Static Site → same repo.
 - Root Directory: `frontend`
