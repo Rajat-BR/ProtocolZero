@@ -18,11 +18,19 @@ OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 MODEL = "nvidia/nemotron-3.5-lightning:free"
 
 
-def ask_llm(prompt: str) -> str:
+def ask_llm(prompt: str, system: str | None = None) -> str:
     """
     Universal LLM caller. All agents use this.
     Returns plain text response.
+
+    Pass `system` to anchor instructions in the system role, separate from
+    untrusted user/log content (prompt-injection hardening). Legacy callers
+    that pass only `prompt` keep the previous single-user-message behaviour.
     """
+    messages = []
+    if system:
+        messages.append({"role": "system", "content": system})
+    messages.append({"role": "user", "content": prompt})
 
     try:
         response = requests.post(
@@ -33,12 +41,7 @@ def ask_llm(prompt: str) -> str:
             },
             json={
                 "model": MODEL,
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ],
+                "messages": messages,
             },
         )
 
